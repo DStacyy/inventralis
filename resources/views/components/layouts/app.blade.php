@@ -119,7 +119,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 px-4 py-6 md:px-6 xl:px-8 2xl:px-10">
+            <main class="flex-1 px-4 pt-6 pb-20 md:px-6 xl:px-8 2xl:px-10">
                 <div class="isi-tetap masuk-halaman">
                     {{ $slot }}
                 </div>

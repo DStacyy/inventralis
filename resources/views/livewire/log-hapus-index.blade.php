@@ -31,12 +31,12 @@
 
     <div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="table table-fixed w-full min-w-[48rem]">
+            <table class="table table-fixed w-full min-w-[46rem]">
                 <colgroup>
-                    <col class="w-[18%]">
+                    <col class="w-[21%]">
                     <col class="w-[11%]">
-                    <col class="w-[47%]">
-                    <col class="w-[24%]">
+                    <col class="w-[46%]">
+                    <col class="w-[22%]">
                 </colgroup>
                 <thead>
                     <tr class="text-sm opacity-70">

@@ -72,7 +72,7 @@
                             <li class="py-2 flex items-center justify-between gap-3">
                                 <span>{{ $b->nama_barang }}</span>
                                 <span class="badge badge-sm w-40 justify-center border-0 tabular-nums
-                                    {{ $b->sisa_stok <= 0 ? 'bg-error text-[#0d110f]' : 'bg-warning text-[#0d110f]' }}">
+                                    {{ $b->sisa_stok <= 0 ? 'badge-error text-error-content' : 'badge-warning text-warning-content' }}">
                                     sisa {{ $b->sisa_stok }} {{ $b->satuan }}
                                 </span>
                             </li>
@@ -155,7 +155,7 @@
         <div class="px-6 pt-6 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-300">
             <div>
                 <h3 class="card-title text-base">Rekapitulasi per barang</h3>
-                <p class="text-sm opacity-70">Unduh laporan Excel per bulan atau per rentang tanggal.</p>
+                <p class="text-sm opacity-70">Unduh laporan Excel atau PDF per bulan atau per rentang tanggal.</p>
             </div>
 
             <div class="join self-start sm:self-auto" role="radiogroup" aria-label="Jenis periode">
@@ -247,10 +247,10 @@
 
         {{-- Tabel --}}
         <div class="overflow-x-auto px-6 py-4">
-            <table class="table table-fixed w-full min-w-[48rem]">
+            <table class="table table-fixed w-full min-w-[44rem]">
                 <colgroup>
-                    <col class="w-[11%]"><col class="w-[26%]"><col class="w-[9%]"><col class="w-[9%]">
-                    <col class="w-[9%]"><col class="w-[8%]"><col class="w-[13%]"><col class="w-[15%]">
+                    <col class="w-[12%]"><col class="w-[23%]"><col class="w-[8%]"><col class="w-[8%]">
+                    <col class="w-[8%]"><col class="w-[8%]"><col class="w-[13%]"><col class="w-[20%]">
                 </colgroup>
                 <thead>
                     <tr class="text-sm opacity-70">

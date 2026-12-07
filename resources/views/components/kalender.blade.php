@@ -6,13 +6,14 @@
     'maks' => now()->toDateString(),
     'lebar' => 'w-44',
     'arah' => 'bawah',
+    'posisi' => 'kiri',
 ])
 
 @php
     $handler = $wireProp ? "\$wire.set('{$wireProp}', \$event.detail.value)" : null;
 @endphp
 
-<div class="dd-wrap {{ $lebar }} {{ $arah === 'atas' ? 'kal-atas' : '' }}" wire:ignore
+<div class="dd-wrap {{ $lebar }} {{ $arah === 'atas' ? 'kal-atas' : '' }} {{ $posisi === 'kanan' ? 'kal-kanan' : '' }}" wire:ignore
      x-data="kalender(@js((string) $nilai), @js($maks))"
      @click.outside="open = false"
      @keydown.escape.window="open = false"

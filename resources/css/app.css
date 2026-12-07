@@ -685,3 +685,10 @@ html.sidebar-bergerak canvas {
     margin-top: 0;
     margin-bottom: 0.25rem;
 }
+
+@media (min-width: 768px) {
+    .kal-kanan .kal-panel {
+        left: auto;
+        right: 0;
+    }
+}

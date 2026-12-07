@@ -9,14 +9,15 @@
     {{-- Filter --}}
     <div class="card bg-base-100 border border-base-300 shadow-sm">
         <div class="card-body p-4">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
 
                 {{-- Filter barang --}}
                 <div class="dd-wrap" x-data="dropdownSederhana(
-            @js([['id' => '', 'label' => 'Semua barang']] + $daftarBarang->map(fn($b) => ['id' => $b->id, 'label' => $b->kode_barang . ' - ' . $b->nama_barang])->values()->all()),
+            @js(array_merge([['id' => '', 'label' => 'Semua barang']], $daftarBarang->map(fn($b) => ['id' => $b->id, 'label' => $b->kode_barang . ' - ' . $b->nama_barang])->values()->all())),
             @js($filterBarang ?? '')
          )" @click.outside="open = false"
         x-on:dd-pilih="$wire.set('filterBarang', $event.detail.id)">
+                    <span class="text-xs opacity-70 mb-1.5 block">Barang</span>
                     <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer"
                         @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
                         <span class="truncate" x-text="terpilih.label"></span>
@@ -28,7 +29,7 @@
                         </span>
                     </button>
                     <div x-show="open" x-cloak x-transition.opacity.duration.120ms
-                        class="dd-panel p-1 max-h-72 overflow-y-auto">
+                        class="dd-panel p-1 max-h-72 overflow-y-auto min-w-full sm:w-72 max-w-[calc(100vw-2rem)]">
                         <template x-for="b in daftar" :key="b.id">
                             <button type="button" class="dd-item" :class="b.id == id ? 'aktif' : ''" @click="pilih(b)">
                                 <span class="truncate" x-text="b.label"></span>
@@ -43,6 +44,7 @@
             @js($filterJenis ?? '')
          )" @click.outside="open = false"
 x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
+                    <span class="text-xs opacity-70 mb-1.5 block">Jenis mutasi</span>
                     <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer"
                         @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
                         <span class="truncate" x-text="terpilih.label"></span>
@@ -62,8 +64,8 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
                     </div>
                 </div>
 
-                <x-kalender wire-prop="filterDari" :nilai="$filterDari" lebar="w-full" />
-                <x-kalender wire-prop="filterSampai" :nilai="$filterSampai" lebar="w-full" />
+                <x-kalender label="Dari tanggal" wire-prop="filterDari" :nilai="$filterDari" lebar="w-full" />
+                <x-kalender label="Sampai tanggal" wire-prop="filterSampai" :nilai="$filterSampai" lebar="w-full" posisi="kanan" />
             </div>
         </div>
     </div>
@@ -77,15 +79,15 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
     {{-- Tabel --}}
     <div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="table table-fixed w-full min-w-[52rem]">
+            <table class="table table-fixed w-full min-w-[44rem]">
                 <colgroup>
-                    <col class="w-[11%]">
+                    <col class="w-[12%]">
                     <col class="w-[24%]">
                     <col class="w-[9%]">
                     <col class="w-[8%]">
-                    <col class="w-[26%]">
+                    <col class="w-[21%]">
                     <col class="w-[12%]">
-                    <col class="w-[10%]">
+                    <col class="w-[14%]">
                 </colgroup>
                 <thead>
                     <tr class="text-sm opacity-70">
@@ -145,7 +147,7 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
 
     {{-- Modal catat / ubah mutasi --}}
     @if ($showForm)
-        <div class="modal modal-open modal-atas">
+        <div class="modal modal-open modal-atas" role="dialog" aria-modal="true">
             <div class="modal-box modal-kartu max-w-md bg-base-100 border border-base-300 shadow-2xl p-6">
                 <div class="h-1 rounded-full mb-5 bg-success"></div>
 
@@ -255,7 +257,7 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
 
     {{-- Modal konfirmasi hapus --}}
     @if ($confirmDeleteId)
-        <div class="modal modal-open">
+        <div class="modal modal-open" role="dialog" aria-modal="true">
             <div class="modal-box modal-kartu bg-base-100 border border-base-300 shadow-2xl p-6">
                 <h3 class="text-lg font-semibold tracking-tight">Hapus mutasi?</h3>
                 <p class="py-3 text-sm opacity-80">

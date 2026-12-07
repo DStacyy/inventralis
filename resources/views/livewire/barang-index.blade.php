@@ -74,7 +74,7 @@
 
     {{-- Modal tambah / ubah barang --}}
     @if ($showForm)
-        <div class="modal modal-open modal-atas">
+        <div class="modal modal-open modal-atas" role="dialog" aria-modal="true">
             <div class="modal-box modal-kartu max-w-md bg-base-100 border border-base-300 shadow-2xl p-6">
                 <div class="h-1 rounded-full mb-5 bg-primary"></div>
 
@@ -145,7 +145,7 @@
 
     {{-- Modal konfirmasi hapus --}}
     @if ($confirmDeleteId)
-        <div class="modal modal-open">
+        <div class="modal modal-open" role="dialog" aria-modal="true">
             <div class="modal-box modal-kartu bg-base-100 border border-base-300 shadow-2xl p-6">
                 <h3 class="text-lg font-semibold tracking-tight">Hapus barang?</h3>
                 <p class="py-3 text-sm opacity-80">

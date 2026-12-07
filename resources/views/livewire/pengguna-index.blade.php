@@ -80,7 +80,7 @@
 
     {{-- Modal tambah / ubah pengguna --}}
     @if ($showForm)
-        <div class="modal modal-open modal-atas">
+        <div class="modal modal-open modal-atas" role="dialog" aria-modal="true">
             <div class="modal-box modal-kartu max-w-md bg-base-100 border border-base-300 shadow-2xl p-6">
                 <div class="h-1 rounded-full mb-5 bg-primary"></div>
 
@@ -136,14 +136,14 @@
 
     {{-- Konfirmasi hapus --}}
     @if ($confirmDeleteId)
-        <div class="modal modal-open modal-atas">
+        <div class="modal modal-open" role="dialog" aria-modal="true">
             <div class="modal-box modal-kartu max-w-sm bg-base-100 border border-base-300 shadow-2xl p-6">
                 <div class="h-1 rounded-full mb-5 bg-error"></div>
                 <h3 class="text-lg font-semibold tracking-tight mb-2">Hapus pengguna?</h3>
                 <p class="text-sm opacity-70">Akun ini akan dihapus permanen dan tidak bisa login kembali. Riwayat mutasi tetap tercatat.</p>
                 <div class="modal-action mt-6">
                     <button type="button" wire:click="batalHapus" class="btn btn-ghost">Batal</button>
-                    <button type="button" wire:click="hapus" class="btn btn-error">Hapus</button>
+                    <button type="button" wire:click="hapus" class="btn btn-error">Ya, hapus</button>
                 </div>
             </div>
         </div>
