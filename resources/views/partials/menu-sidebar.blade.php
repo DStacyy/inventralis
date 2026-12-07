@@ -51,7 +51,7 @@
 
     <a data-nav href="{{ route('log.index') }}" title="Log penghapusan" class="sb-item {{ $aktif('log.*') }}">
         <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['sampah'] !!}</svg>
-        <span class="sb-wrap"><span>Log penghapusan</span></span>
+        <span class="sb-wrap"><span>Log Penghapusan</span></span>
     </a>
 
     <p class="sb-judul"><span>Laporan</span></p>
