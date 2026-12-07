@@ -44,9 +44,9 @@
                             <td class="truncate font-mono text-sm opacity-80" title="{{ $u->email }}">{{ $u->email }}</td>
                             <td>
                                 @if ($peran)
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-base-300 bg-base-200/60 px-2.5 py-0.5 text-xs font-medium">
-                                        <span class="size-2 rounded-full {{ $peran->warnaTitik() }}"></span>
-                                        {{ $peran->label() }}
+                                    <span class="peran-badge {{ $peran->kelasBadge() }}">
+                                        <span class="peran-titik"></span>
+                                        <span>{{ $peran->label() }}</span>
                                     </span>
                                 @endif
                             </td>

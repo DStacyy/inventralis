@@ -20,9 +20,18 @@ enum PeranUser: string
     public function warnaTitik(): string
     {
         return match ($this) {
-            self::Admin => 'bg-amber-400',
-            self::Teknisi => 'bg-emerald-400',
-            self::Viewer => 'bg-slate-400',
+            self::Admin => 'bg-warning',
+            self::Teknisi => 'bg-success',
+            self::Viewer => 'bg-base-content/50',
+        };
+    }
+
+    public function kelasBadge(): string
+    {
+        return match ($this) {
+            self::Admin => 'peran-admin',
+            self::Teknisi => 'peran-teknisi',
+            self::Viewer => 'peran-viewer',
         };
     }
 

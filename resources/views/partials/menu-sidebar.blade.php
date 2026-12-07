@@ -89,15 +89,7 @@
     @php $peranSidebar = auth()->user()->role; @endphp
     <div class="sb-item cursor-default" title="{{ auth()->user()->name }}{{ $peranSidebar ? ' (' . $peranSidebar->label() . ')' : '' }}">
         <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['teknisi'] !!}</svg>
-        <span class="sb-wrap flex items-center justify-between gap-2 min-w-0">
-            <span class="truncate">{{ auth()->user()->name }}</span>
-            @if ($peranSidebar)
-                <span class="inline-flex items-center gap-1 shrink-0 rounded-full border border-base-300 bg-base-200/70 px-2 py-0.5 text-[11px] font-medium">
-                    <span class="size-1.5 rounded-full {{ $peranSidebar->warnaTitik() }}"></span>
-                    <span>{{ $peranSidebar->label() }}</span>
-                </span>
-            @endif
-        </span>
+        <span class="sb-wrap"><span class="truncate">{{ auth()->user()->name }}</span></span>
     </div>
 
     <form method="POST" action="{{ route('logout') }}">

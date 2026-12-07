@@ -75,9 +75,9 @@
                     @if (auth()->check() && auth()->user()->role)
                         @php $peranAktif = auth()->user()->role; @endphp
                         <span
-                            class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-base-300 bg-base-200/70 px-2.5 py-1 text-xs font-medium mr-1"
+                            class="peran-badge {{ $peranAktif->kelasBadge() }} mr-1"
                             title="Peran aktif: {{ $peranAktif->label() }}">
-                            <span class="size-2 rounded-full {{ $peranAktif->warnaTitik() }}"></span>
+                            <span class="peran-titik"></span>
                             <span>{{ $peranAktif->label() }}</span>
                         </span>
                     @endif
