@@ -6,6 +6,7 @@ import './dropdown';
 import './zoom';
 import './grafik';
 import './kalender';
+import './pwa';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

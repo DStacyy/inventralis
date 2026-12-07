@@ -148,6 +148,8 @@
         </svg>
     </button>
 
+    @include('partials.pwa-ios-modal')
+
     @livewireScripts
 </body>
 

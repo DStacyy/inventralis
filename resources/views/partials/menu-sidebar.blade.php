@@ -15,6 +15,7 @@
         'grafik' => '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
         'sampah' => '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
         'pengguna' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'pasang' => '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5"/>',
     ];
 @endphp
 
@@ -79,6 +80,11 @@
 </nav>
 
 <div class="mt-auto shrink-0 flex flex-col gap-1 border-t border-base-300 pt-3">
+    <button type="button" data-pwa-install class="sb-item hidden" title="Pasang aplikasi">
+        <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['pasang'] !!}</svg>
+        <span class="sb-wrap"><span>Pasang aplikasi</span></span>
+    </button>
+
     @if ($desktop)
         <button type="button" data-sidebar-toggle class="sb-item" title="Mode ringkas" aria-label="Mode ringkas">
             <svg class="sb-ikon sb-toggle-ikon" {!! $svgAttr !!}>{!! $ikon['ciutkan'] !!}</svg>

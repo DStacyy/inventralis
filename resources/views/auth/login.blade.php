@@ -78,8 +78,19 @@
             </label>
 
             <button type="submit" class="btn btn-primary w-full">Masuk</button>
+
+            <button type="button" data-pwa-install class="btn btn-ghost btn-sm w-full hidden gap-2 opacity-80">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="2" width="14" height="20" rx="2" />
+                    <path d="M12 18h.01M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5" />
+                </svg>
+                <span>Pasang aplikasi</span>
+            </button>
         </form>
     </div>
+
+    @include('partials.pwa-ios-modal')
 
 </body>
 
