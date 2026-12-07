@@ -252,15 +252,18 @@ class StokService
     /**
      * Data grafik garis: total masuk dan keluar per bulan, termasuk bulan tanpa mutasi.
      */
-    public function trenBulanan(int $jumlahBulan = 12): array
+        public function trenBulanan(int $jumlahBulan = 12): array
     {
         $mulai = now()->startOfMonth()->subMonths($jumlahBulan - 1);
 
-        $rows = MutasiStok::query()
-            ->selectRaw("DATE_FORMAT(tanggal, '%Y-%m') as bulan, jenis_mutasi, SUM(jumlah) as total")
+        $per = MutasiStok::query()
             ->where('tanggal', '>=', $mulai->toDateString())
-            ->groupBy('bulan', 'jenis_mutasi')
-            ->get();
+            ->get(['tanggal', 'jenis_mutasi', 'jumlah'])
+            ->groupBy(fn ($r) => $r->tanggal->format('Y-m'))
+            ->map(fn ($grup) => [
+                'Masuk' => (int) $grup->where('jenis_mutasi', 'Masuk')->sum('jumlah'),
+                'Keluar' => (int) $grup->where('jenis_mutasi', 'Keluar')->sum('jumlah'),
+            ]);
 
         $labels = [];
         $masuk = [];
@@ -271,8 +274,8 @@ class StokService
             $kunci = $bulan->format('Y-m');
 
             $labels[] = $bulan->locale('id')->translatedFormat('M Y');
-            $masuk[] = (int) $rows->where('bulan', $kunci)->where('jenis_mutasi', 'Masuk')->sum('total');
-            $keluar[] = (int) $rows->where('bulan', $kunci)->where('jenis_mutasi', 'Keluar')->sum('total');
+            $masuk[] = $per[$kunci]['Masuk'] ?? 0;
+            $keluar[] = $per[$kunci]['Keluar'] ?? 0;
         }
 
         return compact('labels', 'masuk', 'keluar');
@@ -314,9 +317,11 @@ class StokService
         $akhir = now()->subMonthNoOverflow()->endOfMonth();
         $awal = $akhir->copy()->startOfMonth()->subMonths($bulanAcuan - 1);
 
-        $bulanTercatat = (int) MutasiStok::query()
-            ->selectRaw("COUNT(DISTINCT DATE_FORMAT(tanggal, '%Y-%m')) as n")
-            ->value('n');
+        $bulanTercatat = MutasiStok::query()
+            ->pluck('tanggal')
+            ->map(fn ($t) => $t->format('Y-m'))
+            ->unique()
+            ->count();
 
         $cukup = $bulanTercatat >= $bulanAcuan;
 

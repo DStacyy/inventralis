@@ -586,3 +586,12 @@ html.sidebar-bergerak canvas {
     background-color: var(--color-primary);
     color: var(--color-primary-content);
 }
+/* ===== Kalender native: ikut tema ===== */
+.field[type="date"] {
+    color-scheme: dark;
+    accent-color: var(--color-primary);
+}
+
+html[data-mode="terang"] .field[type="date"] {
+    color-scheme: light;
+}

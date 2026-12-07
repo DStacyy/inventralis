@@ -36,7 +36,7 @@ class BarangIndex extends Component
         $this->resetPage();
     }
 
-        public function bukaTambah(): void
+    public function bukaTambah(): void
     {
         $this->resetForm();
         $this->kode_barang = Barang::kodeBerikutnya();
@@ -165,8 +165,8 @@ class BarangIndex extends Component
         $barang = Barang::query()
             ->when($this->search, function ($q) {
                 $q->where(function ($q2) {
-                    $q2->where('kode_barang', 'like', "%{$this->search}%")
-                        ->orWhere('nama_barang', 'like', "%{$this->search}%");
+                    $q2->whereRaw('LOWER(kode_barang) LIKE ?', ['%' . mb_strtolower($this->search) . '%'])
+                        ->orWhereRaw('LOWER(nama_barang) LIKE ?', ['%' . mb_strtolower($this->search) . '%']);
                 });
             })
             ->orderBy('kode_barang')
