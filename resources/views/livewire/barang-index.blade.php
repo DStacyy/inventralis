@@ -7,9 +7,8 @@
     @endif
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <input type="text" wire:model.live.debounce.300ms="search"
-               placeholder="Cari kode atau nama barang..."
-               class="field md:w-80" />
+        <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari kode atau nama barang..."
+            class="field md:w-80" />
 
         <button wire:click="bukaTambah" class="btn btn-primary btn-sm">+ Tambah barang</button>
     </div>
@@ -19,8 +18,11 @@
         <div class="overflow-x-auto">
             <table class="table table-fixed w-full min-w-[40rem]">
                 <colgroup>
-                    <col class="w-[16%]"><col class="w-[40%]"><col class="w-[14%]">
-                    <col class="w-[14%]"><col class="w-[16%]">
+                    <col class="w-[16%]">
+                    <col class="w-[40%]">
+                    <col class="w-[14%]">
+                    <col class="w-[14%]">
+                    <col class="w-[16%]">
                 </colgroup>
                 <thead>
                     <tr class="text-sm opacity-70">
@@ -42,7 +44,8 @@
                             </td>
                             <td class="text-right whitespace-nowrap">
                                 <button wire:click="bukaUbah({{ $b->id }})" class="btn btn-ghost btn-xs">Ubah</button>
-                                <button wire:click="konfirmasiHapus({{ $b->id }})" class="btn btn-ghost btn-xs text-error">Hapus</button>
+                                <button wire:click="konfirmasiHapus({{ $b->id }})"
+                                    class="btn btn-ghost btn-xs text-error">Hapus</button>
                             </td>
                         </tr>
                     @empty
@@ -53,7 +56,9 @@
 
                     @if ($barang->count() > 0)
                         @for ($i = $barang->count(); $i < 10; $i++)
-                            <tr class="h-14" aria-hidden="true"><td colspan="5"></td></tr>
+                            <tr class="h-14" aria-hidden="true">
+                                <td colspan="5"></td>
+                            </tr>
                         @endfor
                     @endif
                 </tbody>
@@ -78,14 +83,15 @@
                         <span class="text-sm opacity-70 mb-1.5 block">Kode barang</span>
                         <input type="text" wire:model="kode_barang" class="field font-mono" />
                         @error('kode_barang') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
-                        @if (! $barangId)
+                        @if (!$barangId)
                             <span class="text-xs opacity-60 mt-1.5 block">Kode berikutnya dibuat otomatis. Boleh diganti.</span>
-                         @endif
+                        @endif
                     </label>
 
                     <label class="block">
                         <span class="text-sm opacity-70 mb-1.5 block">Nama barang</span>
-                        <input type="text" wire:model="nama_barang" placeholder="Contoh: Konektor RJ45 Cat6" class="field" />
+                        <input type="text" wire:model="nama_barang" placeholder="Contoh: Konektor RJ45 Cat6"
+                            class="field" />
                         @error('nama_barang') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
                     </label>
 
@@ -95,26 +101,27 @@
                         @error('satuan') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
                     </label>
 
-                    @if (! $barangId)
+                    @if (!$barangId)
                         <div class="pt-3 mt-1 border-t border-base-300 space-y-3">
                             <p class="text-sm font-medium">
                                 Stok awal <span class="opacity-60 font-normal">(opsional)</span>
                             </p>
 
-                            <div class="grid grid-cols-2 gap-3">
+                            <div class="grid grid-cols-2 gap-3 items-start">
                                 <label class="block">
                                     <span class="text-xs opacity-70 mb-1.5 block">Jumlah</span>
-                                    <input type="number" min="1" wire:model="stok_awal" placeholder="0" class="field tabular-nums" />
-                                    @error('stok_awal') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
+                                    <input type="number" min="1" wire:model="stok_awal" placeholder="0"
+                                        class="field tabular-nums" />
+                                    @error('stok_awal') <span class="text-error text-xs mt-1 block">{{ $message }}</span>
+                                    @enderror
                                 </label>
 
-                                <label class="block">
-                                    <span class="text-xs opacity-70 mb-1.5 block">Tanggal</span>
-                                    <div>
-                                        <x-kalender label="Tanggal" wire-prop="tanggal_awal" :nilai="$tanggal_awal" lebar="w-full" />
-                                        @error('tanggal_awal') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
-                                    </div>
-                                </label>
+                                <div>
+                                    <x-kalender label="Tanggal" wire-prop="tanggal_awal" :nilai="$tanggal_awal"
+                                        lebar="w-full" />
+                                    @error('tanggal_awal') <span class="text-error text-xs mt-1 block">{{ $message }}</span>
+                                    @enderror
+                                </div>
                             </div>
 
                             <p class="text-xs opacity-60">
