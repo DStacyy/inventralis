@@ -99,15 +99,15 @@
     {{-- Tabel --}}
     <div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="table table-fixed w-full min-w-[44rem]">
+            <table class="table table-fixed w-full min-w-[41rem]">
                 <colgroup>
                     <col class="w-[12%]">
-                    <col class="w-[24%]">
+                    <col class="w-[23%]">
                     <col class="w-[9%]">
                     <col class="w-[8%]">
                     <col class="w-[21%]">
                     <col class="w-[12%]">
-                    <col class="w-[14%]">
+                    <col class="w-[15%]">
                 </colgroup>
                 <thead>
                     <tr class="text-sm opacity-70">

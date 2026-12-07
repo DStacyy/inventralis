@@ -68,6 +68,7 @@ class FiturPenunjangTest extends TestCase
     {
         $teknisi = User::factory()->create(['role' => PeranUser::Teknisi]);
         $b1 = Barang::create(['kode_barang' => 'BRG-001', 'nama_barang' => 'Kabel UTP', 'satuan' => 'roll']);
+        $b2 = Barang::create(['kode_barang' => 'BRG-002', 'nama_barang' => 'Konektor RJ45', 'satuan' => 'pcs']);
 
         MutasiStok::create([
             'id_barang' => $b1->id,
@@ -78,16 +79,30 @@ class FiturPenunjangTest extends TestCase
             'user_id' => $teknisi->id,
         ]);
 
+        MutasiStok::create([
+            'id_barang' => $b2->id,
+            'jenis_mutasi' => 'Masuk',
+            'jumlah' => 10,
+            'tanggal' => '2026-12-02',
+            'keperluan' => 'Cadangan Lab B',
+            'user_id' => $teknisi->id,
+        ]);
+
         Livewire::actingAs($teknisi)
             ->test(MutasiIndex::class)
+            ->set('search', 'RJ45')
+            ->assertSee('Cadangan Lab B')
+            ->assertDontSee('Restok Lab A')
             ->set('search', 'Lab A')
             ->assertSee('Restok Lab A')
+            ->assertDontSee('Cadangan Lab B')
             ->set('search', 'TidakAdaBarangXYZ')
             ->assertSee('Tidak ada mutasi yang cocok dengan filter.')
             ->call('resetFilter')
             ->assertSet('search', '')
             ->assertDispatched('reset-filter-mutasi')
-            ->assertSee('Restok Lab A');
+            ->assertSee('Restok Lab A')
+            ->assertSee('Cadangan Lab B');
     }
 
     public function test_log_hapus_mendukung_pencarian(): void

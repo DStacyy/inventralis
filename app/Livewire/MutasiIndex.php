@@ -160,7 +160,10 @@ class MutasiIndex extends Component
                 $q->where(function ($q2) use ($term) {
                     $q2->whereRaw("LOWER(COALESCE(keperluan, '')) LIKE ?", [$term])
                         ->orWhereHas('barang', function ($qb) use ($term) {
-                            $qb->whereRaw('LOWER(kode_barang) LIKE ? OR LOWER(nama_barang) LIKE ?', [$term, $term]);
+                            $qb->where(function ($qc) use ($term) {
+                                $qc->whereRaw('LOWER(kode_barang) LIKE ?', [$term])
+                                    ->orWhereRaw('LOWER(nama_barang) LIKE ?', [$term]);
+                            });
                         });
                 });
             })
