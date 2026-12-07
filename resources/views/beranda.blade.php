@@ -234,15 +234,8 @@
 
             <form x-show="mode === 'rentang'" x-cloak method="GET" action="{{ route('rekap.unduh') }}"
                   class="toolbar-ekspor flex flex-wrap items-end gap-3">
-                <label class="block w-44">
-                    <span class="text-xs opacity-70 mb-1.5 block">Dari tanggal</span>
-                    <input type="date" name="dari" required max="{{ now()->toDateString() }}" class="field" />
-                </label>
-
-                <label class="block w-44">
-                    <span class="text-xs opacity-70 mb-1.5 block">Sampai tanggal</span>
-                    <input type="date" name="sampai" required max="{{ now()->toDateString() }}" class="field" />
-                </label>
+                <x-kalender label="Dari tanggal" name="dari" />
+                <x-kalender label="Sampai tanggal" name="sampai" />
 
                 <div class="flex gap-2">
                     <button type="submit" class="btn btn-primary btn-sm">Unduh Excel</button>

@@ -16,7 +16,7 @@
             @js([['id' => '', 'label' => 'Semua barang']] + $daftarBarang->map(fn($b) => ['id' => $b->id, 'label' => $b->kode_barang . ' - ' . $b->nama_barang])->values()->all()),
             @js($filterBarang ?? '')
          )" @click.outside="open = false"
-x-on:dd-pilih="$wire.set('filterBarang', $event.detail.id)">
+        x-on:dd-pilih="$wire.set('filterBarang', $event.detail.id)">
                     <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer"
                         @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
                         <span class="truncate" x-text="terpilih.label"></span>
@@ -62,8 +62,8 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
                     </div>
                 </div>
 
-                <input type="date" wire:model.live="filterDari" class="field" title="Dari tanggal" />
-                <input type="date" wire:model.live="filterSampai" class="field" title="Sampai tanggal" />
+                <x-kalender wire-prop="filterDari" :nilai="$filterDari" lebar="w-full" />
+                <x-kalender wire-prop="filterSampai" :nilai="$filterSampai" lebar="w-full" />
             </div>
         </div>
     </div>
@@ -228,11 +228,10 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
                         @error('jumlah') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
                     </label>
 
-                    <label class="block">
-                        <span class="text-sm opacity-70 mb-1.5 block">Tanggal</span>
-                        <input type="date" wire:model="tanggal" class="field" />
+                    <div>
+                        <x-kalender label="Tanggal" wire-prop="tanggal" :nilai="$tanggal" lebar="w-full" />
                         @error('tanggal') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
-                    </label>
+                    </div>
 
                     <label class="block">
                         <span class="text-sm opacity-70 mb-1.5 block">Keperluan</span>

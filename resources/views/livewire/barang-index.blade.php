@@ -110,8 +110,10 @@
 
                                 <label class="block">
                                     <span class="text-xs opacity-70 mb-1.5 block">Tanggal</span>
-                                    <input type="date" wire:model="tanggal_awal" class="field" />
-                                    @error('tanggal_awal') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
+                                    <div>
+                                        <x-kalender label="Tanggal" wire-prop="tanggal_awal" :nilai="$tanggal_awal" lebar="w-full" />
+                                        @error('tanggal_awal') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
+                                    </div>
                                 </label>
                             </div>
 

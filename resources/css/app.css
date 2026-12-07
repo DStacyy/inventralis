@@ -587,11 +587,45 @@ html.sidebar-bergerak canvas {
     color: var(--color-primary-content);
 }
 /* ===== Kalender native: ikut tema ===== */
-.field[type="date"] {
-    color-scheme: dark;
-    accent-color: var(--color-primary);
+/* ===== Kalender kustom ===== */
+.dd-wrap .kal-panel {
+    right: auto;
+    width: 17rem;
 }
 
-html[data-mode="terang"] .field[type="date"] {
-    color-scheme: light;
+.kal-hari {
+    height: 2rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-base-content);
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.kal-hari:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
+}
+
+.kal-hari.terpilih {
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+    font-weight: 600;
+}
+
+.kal-hari:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.kal-hari:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+.link-kal {
+    color: var(--color-primary);
+    font-size: 0.8125rem;
+}
+.kal-ikon {
+    transform: none !important;
 }
