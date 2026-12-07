@@ -20,9 +20,11 @@
                 html.dataset.theme = nama[mode][palet];
                 html.dataset.sidebar = localStorage.getItem('lab-sidebar') || 'lebar';
                 var z = localStorage.getItem('lab-zoom');
-                var zoomValid = ['110', '125'].indexOf(z) !== -1 ? z : '100';
+                var zoomValid = z === '110' ? '110' : '100';
+                var skala = Number(zoomValid) / 100;
                 html.dataset.zoom = zoomValid;
-                html.style.zoom = String(Number(zoomValid) / 100);
+                html.style.zoom = zoomValid === '100' ? '' : String(skala);
+                html.style.setProperty('--skala-zoom', String(skala));
             } catch (e) { }
         })();
     </script>
@@ -38,7 +40,7 @@
 
         {{-- Sidebar desktop: bisa diciutkan --}}
         <aside
-            class="sb-desktop hidden lg:flex flex-col sticky top-0 h-screen shrink-0 overflow-hidden p-3 bg-base-100 border-r border-base-300">
+            class="sb-desktop hidden lg:flex flex-col sticky top-0 shrink-0 overflow-y-auto overflow-x-hidden p-3 bg-base-100 border-r border-base-300">
             @include('partials.menu-sidebar', ['desktop' => true])
         </aside>
 

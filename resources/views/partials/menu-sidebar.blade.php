@@ -78,7 +78,7 @@
     @endif
 </nav>
 
-<div class="mt-auto flex flex-col gap-1 border-t border-base-300 pt-3">
+<div class="mt-auto shrink-0 flex flex-col gap-1 border-t border-base-300 pt-3">
     @if ($desktop)
         <button type="button" data-sidebar-toggle class="sb-item" title="Mode ringkas" aria-label="Mode ringkas">
             <svg class="sb-ikon sb-toggle-ikon" {!! $svgAttr !!}>{!! $ikon['ciutkan'] !!}</svg>

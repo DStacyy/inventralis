@@ -1,5 +1,5 @@
 const KUNCI = 'lab-zoom';
-const LEVEL = ['100', '110', '125'];
+const LEVEL = ['100', '110'];
 
 export function zoomAktif() {
     return Number(document.documentElement.dataset.zoom || 100) / 100;
@@ -18,8 +18,10 @@ function terapkanZoom() {
     const html = document.documentElement;
     const level = bacaLevel();
 
+    const skala = Number(level) / 100;
     html.dataset.zoom = level;
-    html.style.zoom = level === '100' ? '' : String(Number(level) / 100);
+    html.style.zoom = level === '100' ? '' : String(skala);
+    html.style.setProperty('--skala-zoom', String(skala));
 
     document.querySelectorAll('[data-zoom-btn]').forEach((btn) => {
         btn.dataset.level = level;
