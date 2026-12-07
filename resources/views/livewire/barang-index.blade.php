@@ -70,7 +70,7 @@
 
     {{-- Modal tambah / ubah barang --}}
     @if ($showForm)
-        <div class="modal modal-open">
+        <div class="modal modal-open modal-atas">
             <div class="modal-box modal-kartu max-w-md bg-base-100 border border-base-300 shadow-2xl p-6">
                 <div class="h-1 rounded-full mb-5 bg-primary"></div>
 
