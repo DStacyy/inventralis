@@ -117,8 +117,7 @@
                                 </label>
 
                                 <div>
-                                    <x-kalender label="Tanggal" wire-prop="tanggal_awal" :nilai="$tanggal_awal"
-                                        lebar="w-full" />
+                                    <x-kalender label="Tanggal" wire-prop="tanggal_awal" :nilai="$tanggal_awal" lebar="w-full" arah="atas" />
                                     @error('tanggal_awal') <span class="text-error text-xs mt-1 block">{{ $message }}</span>
                                     @enderror
                                 </div>

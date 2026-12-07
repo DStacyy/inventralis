@@ -629,3 +629,10 @@ html.sidebar-bergerak canvas {
 .kal-ikon {
     transform: none !important;
 }
+/* Kalender yang dibuka ke atas, untuk field dekat tepi bawah modal */
+.kal-atas .kal-panel {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 0.25rem;
+}

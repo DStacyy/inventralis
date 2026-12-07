@@ -5,13 +5,14 @@
     'nilai' => '',
     'maks' => now()->toDateString(),
     'lebar' => 'w-44',
+    'arah' => 'bawah',
 ])
 
 @php
     $handler = $wireProp ? "\$wire.set('{$wireProp}', \$event.detail.value)" : null;
 @endphp
 
-<div class="dd-wrap {{ $lebar }}" wire:ignore
+<div class="dd-wrap {{ $lebar }} {{ $arah === 'atas' ? 'kal-atas' : '' }}" wire:ignore
      x-data="kalender(@js((string) $nilai), @js($maks))"
      @click.outside="open = false"
      @keydown.escape.window="open = false"
@@ -37,7 +38,7 @@
         </span>
     </button>
 
-    <div x-show="open" x-cloak class="dd-panel kal-panel p-4">
+    <div x-show="open" x-cloak class="dd-panel kal-panel px-4 pt-4 pb-5">
         <div class="flex items-center justify-between mb-2">
             <button type="button" class="paginasi-btn" @click="geser(-1)" aria-label="Bulan sebelumnya">
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -64,7 +65,7 @@
             </template>
         </div>
 
-        <div class="flex justify-between items-center mt-3 pt-3 px-2 border-t border-base-300">
+        <div class="flex justify-between items-center mt-4 pt-3 pb-1 px-2 border-t border-base-300">
             <button type="button" class="link-kal" @click="hapus()">Hapus</button>
             <button type="button" class="link-kal" @click="hariIni()">Hari ini</button>
         </div>
