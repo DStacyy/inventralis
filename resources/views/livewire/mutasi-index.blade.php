@@ -11,16 +11,18 @@
         <div class="card-body p-4">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
 
-                {{-- Filter barang --}}
-                <div class="dd-wrap" x-data="dropdownSederhana(
+                {{-- Filter barang (bisa dicari) --}}
+                <div class="dd-wrap" x-data="dropdownBarang(
             @js(array_merge([['id' => '', 'label' => 'Semua barang']], $daftarBarang->map(fn($b) => ['id' => $b->id, 'label' => $b->kode_barang . ' - ' . $b->nama_barang])->values()->all())),
-            @js($filterBarang ?? '')
-         )" @click.outside="open = false"
-        x-on:dd-pilih="$wire.set('filterBarang', $event.detail.id)">
+            @js($filterBarang ?? ''),
+            'filterBarang'
+         )" @click.outside="tutup()"
+        @keydown.escape.window="tutup()"
+        @reset-filter-mutasi.window="id = ''; cari = ''">
                     <span class="text-xs opacity-70 mb-1.5 block">Barang</span>
-                    <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer"
-                        @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
-                        <span class="truncate" x-text="terpilih.label"></span>
+                    <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer w-full"
+                        @click="buka()" :aria-expanded="open.toString()" aria-haspopup="listbox">
+                        <span class="truncate" x-text="terpilih ? terpilih.label : 'Semua barang'"></span>
                         <span class="dd-chevron">
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -29,12 +31,19 @@
                         </span>
                     </button>
                     <div x-show="open" x-cloak x-transition.opacity.duration.120ms
-                        class="dd-panel p-1 max-h-72 overflow-y-auto min-w-full sm:w-72 max-w-[calc(100vw-2rem)]">
-                        <template x-for="b in daftar" :key="b.id">
-                            <button type="button" class="dd-item" :class="b.id == id ? 'aktif' : ''" @click="pilih(b)">
-                                <span class="truncate" x-text="b.label"></span>
-                            </button>
-                        </template>
+                        class="dd-panel p-2 min-w-full sm:w-72 max-w-[calc(100vw-2rem)]">
+                        <input type="text" x-model="cari" x-ref="cari" placeholder="Cari barang..."
+                            class="field mb-2" @keydown.enter.prevent="hasil.length && pilih(hasil[0])" />
+                        <ul role="listbox" class="max-h-56 overflow-y-auto space-y-0.5">
+                            <template x-for="b in hasil" :key="b.id">
+                                <li role="option" :aria-selected="(b.id == id).toString()">
+                                    <button type="button" class="dd-item" :class="b.id == id ? 'aktif' : ''" @click="pilih(b)">
+                                        <span class="truncate" x-text="b.label"></span>
+                                    </button>
+                                </li>
+                            </template>
+                            <li x-show="hasil.length === 0" class="px-2.5 py-2 text-sm opacity-60">Barang tidak ditemukan</li>
+                        </ul>
                     </div>
                 </div>
 
@@ -43,9 +52,10 @@
             [{ id: '', label: 'Semua jenis' }, { id: 'Masuk', label: 'Masuk' }, { id: 'Keluar', label: 'Keluar' }],
             @js($filterJenis ?? '')
          )" @click.outside="open = false"
-x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
+         @reset-filter-mutasi.window="id = ''"
+         x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
                     <span class="text-xs opacity-70 mb-1.5 block">Jenis mutasi</span>
-                    <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer"
+                    <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer w-full"
                         @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
                         <span class="truncate" x-text="terpilih.label"></span>
                         <span class="dd-chevron">
@@ -64,17 +74,27 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
                     </div>
                 </div>
 
-                <x-kalender label="Dari tanggal" wire-prop="filterDari" :nilai="$filterDari" lebar="w-full" />
-                <x-kalender label="Sampai tanggal" wire-prop="filterSampai" :nilai="$filterSampai" lebar="w-full" posisi="kanan" />
+                <x-kalender label="Dari tanggal" wire-prop="filterDari" :nilai="$filterDari" lebar="w-full" reset-event="reset-filter-mutasi" />
+                <x-kalender label="Sampai tanggal" wire-prop="filterSampai" :nilai="$filterSampai" lebar="w-full" posisi="kanan" reset-event="reset-filter-mutasi" />
             </div>
         </div>
     </div>
 
-    @if (auth()->user()?->bisaKelolaData())
-        <div class="flex justify-end">
-            <button wire:click="bukaTambah" class="btn btn-primary btn-sm">+ Catat mutasi</button>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari barang atau keperluan..."
+                class="field md:w-80" />
+            @if ($adaFilter)
+                <button type="button" wire:click="resetFilter" class="btn btn-ghost btn-sm">
+                    Reset filter
+                </button>
+            @endif
         </div>
-    @endif
+
+        @if (auth()->user()?->bisaKelolaData())
+            <button wire:click="bukaTambah" class="btn btn-primary btn-sm">+ Catat mutasi</button>
+        @endif
+    </div>
 
     {{-- Tabel --}}
     <div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
@@ -127,7 +147,9 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
                         </tr>
                     @empty
                         <tr class="h-14">
-                            <td colspan="7" class="text-center opacity-60">Belum ada mutasi.</td>
+                            <td colspan="7" class="text-center opacity-60">
+                                {{ $adaFilter ? 'Tidak ada mutasi yang cocok dengan filter.' : 'Belum ada mutasi.' }}
+                            </td>
                         </tr>
                     @endforelse
 
@@ -202,8 +224,11 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
 
                         @error('id_barang') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
                         @if ($sisaTerpilih !== null)
-                            <span class="text-xs opacity-70 mt-1.5 block">
-                                Sisa stok saat ini: <strong class="tabular-nums">{{ $sisaTerpilih }}</strong>
+                            <span class="text-xs opacity-75 mt-1.5 block">
+                                Sisa stok saat ini:
+                                <strong class="tabular-nums {{ $sisaTerpilih <= 0 ? 'text-error' : '' }}">
+                                    {{ $sisaTerpilih }} {{ $satuanTerpilih }}
+                                </strong>
                             </span>
                         @endif
                     </div>

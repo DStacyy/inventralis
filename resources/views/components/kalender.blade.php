@@ -7,6 +7,7 @@
     'lebar' => 'w-44',
     'arah' => 'bawah',
     'posisi' => 'kiri',
+    'resetEvent' => null,
 ])
 
 @php
@@ -17,6 +18,7 @@
      x-data="kalender(@js((string) $nilai), @js($maks))"
      @click.outside="open = false"
      @keydown.escape.window="open = false"
+     {!! $resetEvent ? 'x-on:' . e($resetEvent) . '.window="reset()"' : '' !!}
      {!! $handler ? 'x-on:tanggal-pilih="' . e($handler) . '"' : '' !!}>
 
     @if ($label)

@@ -5,26 +5,30 @@
             Setiap barang atau mutasi yang dihapus tersimpan di sini. Untuk memulihkan, buat ulang barang atau mutasi
             dengan data berikut.
         </p>
-        <div class="dd-wrap md:w-52" x-data="dropdownSederhana(
-        [{ id: '', label: 'Semua jenis' }, { id: 'Barang', label: 'Barang' }, { id: 'Mutasi', label: 'Mutasi' }],
-        @js($jenis ?? '')
-     )" @click.outside="open = false" x-on:dd-pilih="$wire.set('jenis', $event.detail.id)">
-            <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer w-full"
-                @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
-                <span class="truncate" x-text="terpilih.label"></span>
-                <span class="dd-chevron">
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
-                </span>
-            </button>
-            <div x-show="open" x-cloak x-transition.opacity.duration.120ms class="dd-panel p-1">
-                <template x-for="b in daftar" :key="b.id">
-                    <button type="button" class="dd-item" :class="b.id == id ? 'aktif' : ''" @click="pilih(b)">
-                        <span x-text="b.label"></span>
-                    </button>
-                </template>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari barang atau pelaku..."
+                class="field sm:w-64" />
+            <div class="dd-wrap sm:w-44" x-data="dropdownSederhana(
+            [{ id: '', label: 'Semua jenis' }, { id: 'Barang', label: 'Barang' }, { id: 'Mutasi', label: 'Mutasi' }],
+            @js($jenis ?? '')
+         )" @click.outside="open = false" x-on:dd-pilih="$wire.set('jenis', $event.detail.id)">
+                <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer w-full"
+                    @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
+                    <span class="truncate" x-text="terpilih.label"></span>
+                    <span class="dd-chevron">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </span>
+                </button>
+                <div x-show="open" x-cloak x-transition.opacity.duration.120ms class="dd-panel p-1">
+                    <template x-for="b in daftar" :key="b.id">
+                        <button type="button" class="dd-item" :class="b.id == id ? 'aktif' : ''" @click="pilih(b)">
+                            <span x-text="b.label"></span>
+                        </button>
+                    </template>
+                </div>
             </div>
         </div>
     </div>
@@ -72,7 +76,9 @@
                         </tr>
                     @empty
                         <tr class="h-14">
-                            <td colspan="4" class="text-center opacity-60">Belum ada data yang dihapus.</td>
+                            <td colspan="4" class="text-center opacity-60">
+                                {{ ($search !== '' || $jenis !== '') ? 'Tidak ada log penghapusan yang cocok dengan filter.' : 'Belum ada data yang dihapus.' }}
+                            </td>
                         </tr>
                     @endforelse
 

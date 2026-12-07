@@ -60,7 +60,9 @@
                         </tr>
                     @empty
                         <tr class="h-14">
-                            <td colspan="4" class="text-center opacity-60">Belum ada data pengguna.</td>
+                            <td colspan="4" class="text-center opacity-60">
+                                {{ $search !== '' ? 'Tidak ada pengguna yang cocok dengan pencarian.' : 'Belum ada data pengguna.' }}
+                            </td>
                         </tr>
                     @endforelse
 
@@ -101,18 +103,45 @@
                         @error('email') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
                     </label>
 
-                    <label class="block">
+                    <div class="block">
                         <span class="text-sm opacity-70 mb-1.5 block">Peran</span>
-                        <select wire:model="role" class="field">
-                            @foreach ($daftarPeran as $opsi)
-                                <option value="{{ $opsi->value }}">{{ $opsi->label() }}</option>
-                            @endforeach
-                        </select>
+                        <div class="dd-wrap"
+                            wire:key="dd-peran-{{ $userId ?? 'baru' }}-{{ $role }}"
+                            x-data="dropdownSederhana(
+                                @js(collect($daftarPeran)->map(fn($opsi) => ['id' => $opsi->value, 'label' => $opsi->label()])->values()->all()),
+                                @js($role)
+                            )"
+                            @click.outside="open = false"
+                            @keydown.escape.window="open = false"
+                            x-on:dd-pilih="$wire.set('role', $event.detail.id)">
+                            <button type="button" class="field dd-trigger flex items-center text-left cursor-pointer w-full"
+                                @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
+                                <span class="truncate" x-text="terpilih.label"></span>
+                                <span class="dd-chevron">
+                                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m6 9 6 6 6-6" />
+                                    </svg>
+                                </span>
+                            </button>
+                            <div x-show="open" x-cloak x-transition.opacity.duration.120ms class="dd-panel p-1">
+                                <template x-for="b in daftar" :key="b.id">
+                                    <button type="button" class="dd-item" :class="b.id == id ? 'aktif' : ''" @click="pilih(b)">
+                                        <span x-text="b.label"></span>
+                                        <svg x-show="b.id == id" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M20 6 9 17l-5-5" />
+                                        </svg>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
                         @error('role') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
                         <span class="text-xs opacity-60 mt-1.5 block">
                             Admin kelola penuh &amp; user. Teknisi kelola data &amp; mutasi. Viewer hanya lihat &amp; ekspor rekap.
                         </span>
-                    </label>
+                    </div>
 
                     <label class="block">
                         <span class="text-sm opacity-70 mb-1.5 block">

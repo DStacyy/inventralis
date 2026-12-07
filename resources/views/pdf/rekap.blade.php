@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <title>Rekap {{ config('app.name') }} {{ $judulPeriode }}</title>
     <style>
-        @page { margin: 18mm 16mm; }
+        @page { margin: 13mm 14mm; }
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 10pt;
+            font-size: 9.5pt;
             color: #000;
             background: #fff;
         }
-        h1 { font-size: 15pt; margin: 0 0 2pt 0; }
-        .sub { font-size: 9pt; color: #333; margin: 0 0 14pt 0; }
+        h1 { font-size: 14pt; margin: 0 0 2pt 0; }
+        .sub { font-size: 9pt; color: #333; margin: 0 0 10pt 0; }
 
         table {
             width: 178mm;
@@ -20,19 +20,19 @@
             table-layout: fixed;
         }
 
-        .ringkasan { margin-bottom: 16pt; }
+        .ringkasan { margin-bottom: 12pt; }
         .ringkasan td {
             border: 1pt solid #000;
-            padding: 8pt 6pt;
+            padding: 6pt 6pt;
             text-align: center;
         }
-        .ringkasan .label { font-size: 8.5pt; text-transform: uppercase; }
-        .ringkasan .angka { font-size: 16pt; font-weight: bold; margin-top: 3pt; }
+        .ringkasan .label { font-size: 8pt; text-transform: uppercase; }
+        .ringkasan .angka { font-size: 15pt; font-weight: bold; margin-top: 2pt; }
 
         table.rekap th,
         table.rekap td {
             border-bottom: 0.5pt solid #000;
-            padding: 5pt 4pt;
+            padding: 3.5pt 4pt;
             text-align: left;
         }
         table.rekap th {

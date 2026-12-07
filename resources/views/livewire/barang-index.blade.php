@@ -54,7 +54,9 @@
                         </tr>
                     @empty
                         <tr class="h-14">
-                            <td colspan="5" class="text-center opacity-60">Belum ada data barang.</td>
+                            <td colspan="5" class="text-center opacity-60">
+                                {{ $search !== '' ? 'Tidak ada barang yang cocok dengan pencarian.' : 'Belum ada data barang.' }}
+                            </td>
                         </tr>
                     @endforelse
 

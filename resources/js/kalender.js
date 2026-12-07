@@ -83,6 +83,12 @@ document.addEventListener('alpine:init', () => {
             this.kirim('');
         },
 
+        reset() {
+            this.nilai = '';
+            this.open = false;
+            this.init();
+        },
+
         hariIni() {
             const t = new Date();
             const s = iso(t.getFullYear(), t.getMonth() + 1, t.getDate());

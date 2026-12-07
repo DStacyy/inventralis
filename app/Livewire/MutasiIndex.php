@@ -15,6 +15,7 @@ class MutasiIndex extends Component
     use WithPagination;
 
     // Filter
+    public string $search = '';
     public string $filterJenis = '';
     public ?int $filterBarang = null;
     public string $filterDari = '';
@@ -36,9 +37,16 @@ class MutasiIndex extends Component
 
     public function updated($property): void
     {
-        if (str_starts_with($property, 'filter')) {
+        if ($property === 'search' || str_starts_with($property, 'filter')) {
             $this->resetPage();
         }
+    }
+
+    public function resetFilter(): void
+    {
+        $this->reset(['search', 'filterJenis', 'filterBarang', 'filterDari', 'filterSampai']);
+        $this->resetPage();
+        $this->dispatch('reset-filter-mutasi');
     }
 
     public function bukaTambah(): void
@@ -147,6 +155,15 @@ class MutasiIndex extends Component
     public function render()
     {
         $mutasi = MutasiStok::with(['barang', 'user'])
+            ->when($this->search, function ($q) {
+                $term = '%' . mb_strtolower($this->search) . '%';
+                $q->where(function ($q2) use ($term) {
+                    $q2->whereRaw("LOWER(COALESCE(keperluan, '')) LIKE ?", [$term])
+                        ->orWhereHas('barang', function ($qb) use ($term) {
+                            $qb->whereRaw('LOWER(kode_barang) LIKE ? OR LOWER(nama_barang) LIKE ?', [$term, $term]);
+                        });
+                });
+            })
             ->when($this->filterJenis, fn ($q) => $q->where('jenis_mutasi', $this->filterJenis))
             ->when($this->filterBarang, fn ($q) => $q->where('id_barang', $this->filterBarang))
             ->when($this->filterDari, fn ($q) => $q->whereDate('tanggal', '>=', $this->filterDari))
@@ -155,14 +172,23 @@ class MutasiIndex extends Component
             ->orderByDesc('id')
             ->paginate(10);
 
-        $sisaTerpilih = $this->id_barang
-            ? app(StokService::class)->sisaTanpa($this->id_barang, $this->mutasiId)
+        $barangTerpilih = $this->id_barang ? Barang::find($this->id_barang) : null;
+        $sisaTerpilih = $barangTerpilih
+            ? app(StokService::class)->sisaTanpa($barangTerpilih->id, $this->mutasiId)
             : null;
+
+        $adaFilter = $this->search !== ''
+            || $this->filterJenis !== ''
+            || $this->filterBarang !== null
+            || $this->filterDari !== ''
+            || $this->filterSampai !== '';
 
         return view('livewire.mutasi-index', [
             'mutasi' => $mutasi,
             'daftarBarang' => Barang::orderBy('kode_barang')->get(),
             'sisaTerpilih' => $sisaTerpilih,
+            'satuanTerpilih' => $barangTerpilih?->satuan,
+            'adaFilter' => $adaFilter,
         ])->layout('components.layouts.app', ['title' => 'Mutasi Stok']);
     }
 }

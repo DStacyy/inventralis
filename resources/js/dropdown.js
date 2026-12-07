@@ -1,9 +1,10 @@
 document.addEventListener('alpine:init', () => {
-    window.Alpine.data('dropdownBarang', (daftar, awal) => ({
+    window.Alpine.data('dropdownBarang', (daftar, awal, wireProp = 'id_barang') => ({
         daftar,
         open: false,
         cari: '',
         id: awal,
+        wireProp,
 
         get hasil() {
             const q = this.cari.trim().toLowerCase();
@@ -31,7 +32,7 @@ document.addEventListener('alpine:init', () => {
         pilih(b) {
             this.id = b.id;
             this.tutup();
-            this.$wire.set('id_barang', b.id);
+            this.$wire.set(this.wireProp, b.id);
         },
     }));
 
