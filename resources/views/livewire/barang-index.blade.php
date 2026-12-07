@@ -76,8 +76,11 @@
                 <form wire:submit="simpan" class="space-y-4">
                     <label class="block">
                         <span class="text-sm opacity-70 mb-1.5 block">Kode barang</span>
-                        <input type="text" wire:model="kode_barang" placeholder="BHP-013" class="field font-mono" />
+                        <input type="text" wire:model="kode_barang" class="field font-mono" />
                         @error('kode_barang') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
+                        @if (! $barangId)
+                            <span class="text-xs opacity-60 mt-1.5 block">Kode berikutnya dibuat otomatis. Boleh diganti.</span>
+                         @endif
                     </label>
 
                     <label class="block">

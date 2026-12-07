@@ -8,6 +8,7 @@ use App\Services\StokService;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
+use App\Models\LogHapus;
 
 class BarangIndex extends Component
 {
@@ -35,9 +36,10 @@ class BarangIndex extends Component
         $this->resetPage();
     }
 
-    public function bukaTambah(): void
+        public function bukaTambah(): void
     {
         $this->resetForm();
+        $this->kode_barang = Barang::kodeBerikutnya();
         $this->tanggal_awal = now()->toDateString();
         $this->showForm = true;
     }
@@ -63,7 +65,7 @@ class BarangIndex extends Component
 
     public function simpan(): void
     {
-        $isBaru = ! $this->barangId;
+        $isBaru = !$this->barangId;
 
         $rules = BarangRequest::rulesFor($this->barangId);
         if ($isBaru) {
@@ -75,10 +77,10 @@ class BarangIndex extends Component
         $data = [
             'kode_barang' => $this->kode_barang,
             'nama_barang' => $this->nama_barang,
-            'satuan'      => $this->satuan,
+            'satuan' => $this->satuan,
         ];
 
-        if (! $isBaru) {
+        if (!$isBaru) {
             Barang::findOrFail($this->barangId)->update($data);
             $this->setPesan('Data barang berhasil diubah.');
             $this->tutupForm();
@@ -106,8 +108,8 @@ class BarangIndex extends Component
 
         $this->setPesan(
             $stok
-                ? "Barang baru ditambahkan dengan stok awal {$stok} {$data['satuan']}."
-                : 'Barang baru berhasil ditambahkan.'
+            ? "Barang baru ditambahkan dengan stok awal {$stok} {$data['satuan']}."
+            : 'Barang baru berhasil ditambahkan.'
         );
 
         $this->tutupForm();
@@ -128,14 +130,21 @@ class BarangIndex extends Component
         $barang = Barang::findOrFail($this->confirmDeleteId);
         $this->confirmDeleteId = null;
 
-        // Barang dengan riwayat mutasi tidak boleh dihapus.
-        // restrictOnDelete di database juga mencegahnya, tetapi pesan ini lebih jelas.
         if ($barang->mutasi()->exists()) {
             $this->setPesan("Barang \"{$barang->nama_barang}\" tidak bisa dihapus karena sudah punya riwayat mutasi.", 'error');
             return;
         }
 
-        $barang->delete();
+        DB::transaction(function () use ($barang) {
+            LogHapus::catat('Barang', $barang->id, [
+                'kode_barang' => $barang->kode_barang,
+                'nama_barang' => $barang->nama_barang,
+                'satuan' => $barang->satuan,
+            ], auth()->id());
+
+            $barang->delete();
+        });
+
         $this->setPesan("Barang \"{$barang->nama_barang}\" berhasil dihapus.");
     }
 
@@ -157,7 +166,7 @@ class BarangIndex extends Component
             ->when($this->search, function ($q) {
                 $q->where(function ($q2) {
                     $q2->where('kode_barang', 'like', "%{$this->search}%")
-                       ->orWhere('nama_barang', 'like', "%{$this->search}%");
+                        ->orWhere('nama_barang', 'like', "%{$this->search}%");
                 });
             })
             ->orderBy('kode_barang')

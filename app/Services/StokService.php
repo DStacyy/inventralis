@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Collection;
 use Carbon\Carbon;
+use App\Models\LogHapus;
 
 class StokService
-
 {
     public const AMBANG_STOK_RENDAH = 10;
     public function totalMasuk(int $idBarang): int
@@ -57,8 +57,8 @@ class StokService
     public function ringkasan()
     {
         return Barang::query()
-            ->withSum(['mutasi as total_masuk' => fn ($q) => $q->where('jenis_mutasi', 'Masuk')], 'jumlah')
-            ->withSum(['mutasi as total_keluar' => fn ($q) => $q->where('jenis_mutasi', 'Keluar')], 'jumlah')
+            ->withSum(['mutasi as total_masuk' => fn($q) => $q->where('jenis_mutasi', 'Masuk')], 'jumlah')
+            ->withSum(['mutasi as total_keluar' => fn($q) => $q->where('jenis_mutasi', 'Keluar')], 'jumlah')
             ->orderBy('kode_barang')
             ->get()
             ->map(function ($barang) {
@@ -113,9 +113,9 @@ class StokService
      * Menghapus mutasi. Ditolak jika akibatnya stok menjadi negatif,
      * misalnya menghapus barang masuk yang stoknya sudah terpakai.
      */
-    public function hapusMutasi(MutasiStok $mutasi): void
+    public function hapusMutasi(MutasiStok $mutasi, ?int $userId = null): void
     {
-        DB::transaction(function () use ($mutasi) {
+        DB::transaction(function () use ($mutasi, $userId) {
             Barang::whereKey($mutasi->id_barang)->lockForUpdate()->firstOrFail();
 
             $sisaSetelahHapus = $this->sisaTanpa($mutasi->id_barang, $mutasi->id);
@@ -125,6 +125,19 @@ class StokService
                     'hapus' => "Mutasi ini tidak bisa dihapus karena stok akan menjadi negatif ({$sisaSetelahHapus}).",
                 ]);
             }
+
+            $mutasi->loadMissing('barang');
+
+            LogHapus::catat('Mutasi', $mutasi->id, [
+                'id_barang' => $mutasi->id_barang,
+                'kode_barang' => $mutasi->barang->kode_barang,
+                'nama_barang' => $mutasi->barang->nama_barang,
+                'jenis_mutasi' => $mutasi->jenis_mutasi,
+                'jumlah' => $mutasi->jumlah,
+                'tanggal' => $mutasi->tanggal->toDateString(),
+                'keperluan' => $mutasi->keperluan,
+                'user_id' => $mutasi->user_id,
+            ], $userId);
 
             $mutasi->delete();
         });
@@ -144,7 +157,7 @@ class StokService
             ]);
         }
     }
-        /**
+    /**
      * Total masuk, keluar, dan sisa dari semua barang.
      */
     public function totalKeseluruhan(): array
@@ -165,14 +178,14 @@ class StokService
     public function stokRendah(): Collection
     {
         return $this->ringkasan()
-            ->filter(fn ($b) => $b->sisa_stok <= self::AMBANG_STOK_RENDAH)
+            ->filter(fn($b) => $b->sisa_stok <= self::AMBANG_STOK_RENDAH)
             ->values();
     }
-        /**
+    /**
      * Rekap satu bulan per barang.
      * Stok awal = total masuk dan keluar sebelum tanggal 1 bulan itu.
      */
-        public function rekapBulanan(int $tahun, int $bulan)
+    public function rekapBulanan(int $tahun, int $bulan)
     {
         $dari = Carbon::create($tahun, $bulan, 1)->startOfDay();
 
@@ -189,18 +202,26 @@ class StokService
         $akhir = $sampai->copy()->startOfDay()->toDateString();
 
         return Barang::query()
-            ->withSum(['mutasi as masuk_awal' => fn ($q) => $q
-                ->where('jenis_mutasi', 'Masuk')
-                ->where('tanggal', '<', $awal)], 'jumlah')
-            ->withSum(['mutasi as keluar_awal' => fn ($q) => $q
-                ->where('jenis_mutasi', 'Keluar')
-                ->where('tanggal', '<', $awal)], 'jumlah')
-            ->withSum(['mutasi as masuk_periode' => fn ($q) => $q
-                ->where('jenis_mutasi', 'Masuk')
-                ->whereBetween('tanggal', [$awal, $akhir])], 'jumlah')
-            ->withSum(['mutasi as keluar_periode' => fn ($q) => $q
-                ->where('jenis_mutasi', 'Keluar')
-                ->whereBetween('tanggal', [$awal, $akhir])], 'jumlah')
+            ->withSum([
+                'mutasi as masuk_awal' => fn($q) => $q
+                    ->where('jenis_mutasi', 'Masuk')
+                    ->where('tanggal', '<', $awal)
+            ], 'jumlah')
+            ->withSum([
+                'mutasi as keluar_awal' => fn($q) => $q
+                    ->where('jenis_mutasi', 'Keluar')
+                    ->where('tanggal', '<', $awal)
+            ], 'jumlah')
+            ->withSum([
+                'mutasi as masuk_periode' => fn($q) => $q
+                    ->where('jenis_mutasi', 'Masuk')
+                    ->whereBetween('tanggal', [$awal, $akhir])
+            ], 'jumlah')
+            ->withSum([
+                'mutasi as keluar_periode' => fn($q) => $q
+                    ->where('jenis_mutasi', 'Keluar')
+                    ->whereBetween('tanggal', [$awal, $akhir])
+            ], 'jumlah')
             ->orderBy('kode_barang')
             ->get()
             ->map(function ($b) {
@@ -211,7 +232,7 @@ class StokService
                 return $b;
             });
     }
-        /**
+    /**
      * Data grafik batang: masuk dan keluar per barang, diurutkan dari keluar terbanyak.
      */
     public function grafikBarang(int $limit = 10): array
@@ -256,7 +277,7 @@ class StokService
 
         return compact('labels', 'masuk', 'keluar');
     }
-        /**
+    /**
      * Perbandingan total keluar satu bulan dengan bulan sebelumnya.
      */
     public function perbandinganBulan(int $tahun, int $bulan): array
@@ -308,7 +329,7 @@ class StokService
             $rata = $keluar / $bulanAcuan;
             $estimasi = null;
 
-            if (! $cukup) {
+            if (!$cukup) {
                 $status = 'data_kurang';
             } elseif ($rata == 0) {
                 $status = 'tidak_ada_pemakaian';
@@ -334,7 +355,7 @@ class StokService
      */
     public function donutKeluar(float $ambang = 0.05): array
     {
-        $data = $this->ringkasan()->filter(fn ($b) => $b->total_keluar > 0)->values();
+        $data = $this->ringkasan()->filter(fn($b) => $b->total_keluar > 0)->values();
         $total = (int) $data->sum('total_keluar');
 
         if ($total === 0) {
@@ -342,7 +363,7 @@ class StokService
         }
 
         $utama = $data
-            ->filter(fn ($b) => $b->total_keluar / $total >= $ambang)
+            ->filter(fn($b) => $b->total_keluar / $total >= $ambang)
             ->sortByDesc('total_keluar')
             ->values();
 
@@ -368,7 +389,7 @@ class StokService
             ])
             ->sum('jumlah');
     }
-        /**
+    /**
      * Sisa stok banyak barang sekaligus, dalam satu query.
      */
     public function sisaUntuk(array $idBarang): array
@@ -378,10 +399,10 @@ class StokService
             ->selectRaw("id_barang, SUM(CASE WHEN jenis_mutasi = 'Masuk' THEN jumlah ELSE -jumlah END) AS sisa")
             ->groupBy('id_barang')
             ->pluck('sisa', 'id_barang')
-            ->map(fn ($v) => (int) $v)
+            ->map(fn($v) => (int) $v)
             ->all();
     }
-        /**
+    /**
      * Keluar bulan berjalan sampai hari ini, dibandingkan dengan tanggal yang sama di bulan sebelumnya.
      */
     public function perbandinganSejauh(): array
@@ -426,7 +447,7 @@ class StokService
             'label_lalu' => $labelLalu,
         ];
     }
-        /**
+    /**
      * Total masuk, keluar, dan sisa untuk satu rentang tanggal.
      * Sisa = stok awal (sebelum $dari) + masuk periode - keluar periode.
      */

@@ -13,6 +13,7 @@
         'ciutkan' => '<path d="m15 18-6-6 6-6"/>',
         'ringkasan' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
         'grafik' => '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+        'sampah' => '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
     ];
 @endphp
 
@@ -24,7 +25,8 @@
         <div>
             <p class="font-semibold tracking-tight leading-tight">{{ config('app.name') }}</p>
             <p class="text-xs opacity-60 truncate" title="{{ config('app.tagline_panjang') }}">
-                {{ config('app.tagline') }}</p>
+                {{ config('app.tagline') }}
+            </p>
         </div>
     </div>
 </div>
@@ -45,6 +47,11 @@
     <a data-nav href="{{ route('mutasi.index') }}" title="Mutasi Stok" class="sb-item {{ $aktif('mutasi.*') }}">
         <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['mutasi'] !!}</svg>
         <span class="sb-wrap"><span>Mutasi Stok</span></span>
+    </a>
+
+    <a data-nav href="{{ route('log.index') }}" title="Log penghapusan" class="sb-item {{ $aktif('log.*') }}">
+        <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['sampah'] !!}</svg>
+        <span class="sb-wrap"><span>Log penghapusan</span></span>
     </a>
 
     <p class="sb-judul"><span>Laporan</span></p>

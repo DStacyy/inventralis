@@ -114,7 +114,7 @@ class MutasiIndex extends Component
         $this->confirmDeleteId = null;
 
         try {
-            app(StokService::class)->hapusMutasi($m);
+            app(StokService::class)->hapusMutasi($m, auth()->id());
             $this->setPesan('Mutasi berhasil dihapus.');
         } catch (ValidationException $e) {
             $this->setPesan($e->validator->errors()->first(), 'error');
