@@ -68,9 +68,11 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
         </div>
     </div>
 
-    <div class="flex justify-end">
-        <button wire:click="bukaTambah" class="btn btn-primary btn-sm">+ Catat mutasi</button>
-    </div>
+    @if (auth()->user()?->bisaKelolaData())
+        <div class="flex justify-end">
+            <button wire:click="bukaTambah" class="btn btn-primary btn-sm">+ Catat mutasi</button>
+        </div>
+    @endif
 
     {{-- Tabel --}}
     <div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
@@ -114,9 +116,11 @@ x-on:dd-pilih="$wire.set('filterJenis', $event.detail.id)">
                             <td class="truncate opacity-80" title="{{ $m->keperluan }}">{{ $m->keperluan ?? '-' }}</td>
                             <td class="truncate text-sm" title="{{ $m->user?->name }}">{{ $m->user?->name ?? '-' }}</td>
                             <td class="text-right whitespace-nowrap">
-                                <button wire:click="bukaUbah({{ $m->id }})" class="btn btn-ghost btn-xs">Ubah</button>
-                                <button wire:click="konfirmasiHapus({{ $m->id }})"
-                                    class="btn btn-ghost btn-xs text-error">Hapus</button>
+                                @if (auth()->user()?->bisaKelolaData())
+                                    <button wire:click="bukaUbah({{ $m->id }})" class="btn btn-ghost btn-xs">Ubah</button>
+                                    <button wire:click="konfirmasiHapus({{ $m->id }})"
+                                        class="btn btn-ghost btn-xs text-error">Hapus</button>
+                                @endif
                             </td>
                         </tr>
                     @empty

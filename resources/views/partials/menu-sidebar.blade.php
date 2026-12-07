@@ -14,6 +14,7 @@
         'ringkasan' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
         'grafik' => '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
         'sampah' => '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+        'pengguna' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     ];
 @endphp
 
@@ -66,6 +67,15 @@
         <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['rekap'] !!}</svg>
         <span class="sb-wrap"><span>Rekapitulasi</span></span>
     </a>
+
+    @if (auth()->user()?->bisaKelolaUser())
+        <p class="sb-judul"><span>Administrasi</span></p>
+
+        <a data-nav href="{{ route('pengguna.index') }}" title="Kelola Pengguna" class="sb-item {{ $aktif('pengguna.*') }}">
+            <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['pengguna'] !!}</svg>
+            <span class="sb-wrap"><span>Kelola Pengguna</span></span>
+        </a>
+    @endif
 </nav>
 
 <div class="mt-auto flex flex-col gap-1 border-t border-base-300 pt-3">
@@ -76,9 +86,18 @@
         </button>
     @endif
 
-    <div class="sb-item cursor-default" title="{{ auth()->user()->name }}">
+    @php $peranSidebar = auth()->user()->role; @endphp
+    <div class="sb-item cursor-default" title="{{ auth()->user()->name }}{{ $peranSidebar ? ' (' . $peranSidebar->label() . ')' : '' }}">
         <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['teknisi'] !!}</svg>
-        <span class="sb-wrap"><span class="truncate">{{ auth()->user()->name }}</span></span>
+        <span class="sb-wrap flex items-center justify-between gap-2 min-w-0">
+            <span class="truncate">{{ auth()->user()->name }}</span>
+            @if ($peranSidebar)
+                <span class="inline-flex items-center gap-1 shrink-0 rounded-full border border-base-300 bg-base-200/70 px-2 py-0.5 text-[11px] font-medium">
+                    <span class="size-1.5 rounded-full {{ $peranSidebar->warnaTitik() }}"></span>
+                    <span>{{ $peranSidebar->label() }}</span>
+                </span>
+            @endif
+        </span>
     </div>
 
     <form method="POST" action="{{ route('logout') }}">

@@ -72,6 +72,15 @@
                 </div>
 
                 <div class="flex-none flex items-center gap-1">
+                    @if (auth()->check() && auth()->user()->role)
+                        @php $peranAktif = auth()->user()->role; @endphp
+                        <span
+                            class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-base-300 bg-base-200/70 px-2.5 py-1 text-xs font-medium mr-1"
+                            title="Peran aktif: {{ $peranAktif->label() }}">
+                            <span class="size-2 rounded-full {{ $peranAktif->warnaTitik() }}"></span>
+                            <span>{{ $peranAktif->label() }}</span>
+                        </span>
+                    @endif
                     <button type="button" data-zoom-btn class="tombol-zoom tombol-tema btn btn-ghost btn-square btn-sm"
                         aria-label="Perbesar tampilan" title="Perbesar tampilan">
                         <svg class="ikon-zoom size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"

@@ -10,7 +10,9 @@
         <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari kode atau nama barang..."
             class="field md:w-80" />
 
-        <button wire:click="bukaTambah" class="btn btn-primary btn-sm">+ Tambah barang</button>
+        @if (auth()->user()?->bisaKelolaData())
+            <button wire:click="bukaTambah" class="btn btn-primary btn-sm">+ Tambah barang</button>
+        @endif
     </div>
 
     {{-- Tabel --}}
@@ -43,9 +45,11 @@
                                 <span class="badge badge-ghost">{{ $sisa[$b->id] ?? 0 }}</span>
                             </td>
                             <td class="text-right whitespace-nowrap">
-                                <button wire:click="bukaUbah({{ $b->id }})" class="btn btn-ghost btn-xs">Ubah</button>
-                                <button wire:click="konfirmasiHapus({{ $b->id }})"
-                                    class="btn btn-ghost btn-xs text-error">Hapus</button>
+                                @if (auth()->user()?->bisaKelolaData())
+                                    <button wire:click="bukaUbah({{ $b->id }})" class="btn btn-ghost btn-xs">Ubah</button>
+                                    <button wire:click="konfirmasiHapus({{ $b->id }})"
+                                        class="btn btn-ghost btn-xs text-error">Hapus</button>
+                                @endif
                             </td>
                         </tr>
                     @empty

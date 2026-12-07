@@ -6,6 +6,7 @@ use App\Livewire\MutasiIndex;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RekapController;
 use App\Livewire\LogHapusIndex;
+use App\Livewire\PenggunaIndex;
 
 
 Route::middleware('auth')->group(function () {
@@ -15,4 +16,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/rekap/unduh', [RekapController::class, 'unduh'])->name('rekap.unduh');
     Route::get('/rekap/pdf', [RekapController::class, 'pdf'])->name('rekap.pdf');
     Route::get('/log-hapus', LogHapusIndex::class)->name('log.index');
+    Route::get('/pengguna', PenggunaIndex::class)
+        ->middleware('peran:admin')
+        ->name('pengguna.index');
 });

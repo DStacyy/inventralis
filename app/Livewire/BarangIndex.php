@@ -38,6 +38,7 @@ class BarangIndex extends Component
 
     public function bukaTambah(): void
     {
+        $this->otorisasiKelola();
         $this->resetForm();
         $this->kode_barang = Barang::kodeBerikutnya();
         $this->tanggal_awal = now()->toDateString();
@@ -46,6 +47,7 @@ class BarangIndex extends Component
 
     public function bukaUbah(int $id): void
     {
+        $this->otorisasiKelola();
         $this->resetForm();
 
         $barang = Barang::findOrFail($id);
@@ -65,6 +67,7 @@ class BarangIndex extends Component
 
     public function simpan(): void
     {
+        $this->otorisasiKelola();
         $isBaru = !$this->barangId;
 
         $rules = BarangRequest::rulesFor($this->barangId);
@@ -117,6 +120,7 @@ class BarangIndex extends Component
 
     public function konfirmasiHapus(int $id): void
     {
+        $this->otorisasiKelola();
         $this->confirmDeleteId = $id;
     }
 
@@ -127,6 +131,7 @@ class BarangIndex extends Component
 
     public function hapus(): void
     {
+        $this->otorisasiKelola();
         $barang = Barang::findOrFail($this->confirmDeleteId);
         $this->confirmDeleteId = null;
 
@@ -146,6 +151,11 @@ class BarangIndex extends Component
         });
 
         $this->setPesan("Barang \"{$barang->nama_barang}\" berhasil dihapus.");
+    }
+
+    private function otorisasiKelola(): void
+    {
+        abort_unless(auth()->user()?->bisaKelolaData(), 403);
     }
 
     private function resetForm(): void

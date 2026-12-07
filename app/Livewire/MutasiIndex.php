@@ -43,6 +43,7 @@ class MutasiIndex extends Component
 
     public function bukaTambah(): void
     {
+        $this->otorisasiKelola();
         $this->resetForm();
         $this->tanggal = now()->toDateString();
         $this->showForm = true;
@@ -50,6 +51,7 @@ class MutasiIndex extends Component
 
     public function bukaUbah(int $id): void
     {
+        $this->otorisasiKelola();
         $m = MutasiStok::findOrFail($id);
 
         $this->mutasiId = $m->id;
@@ -69,6 +71,7 @@ class MutasiIndex extends Component
 
     public function simpan(): void
     {
+        $this->otorisasiKelola();
         $req = new MutasiRequest();
         $this->validate($req->rules(), $req->messages());
 
@@ -100,6 +103,7 @@ class MutasiIndex extends Component
 
     public function konfirmasiHapus(int $id): void
     {
+        $this->otorisasiKelola();
         $this->confirmDeleteId = $id;
     }
 
@@ -110,6 +114,7 @@ class MutasiIndex extends Component
 
     public function hapus(): void
     {
+        $this->otorisasiKelola();
         $m = MutasiStok::findOrFail($this->confirmDeleteId);
         $this->confirmDeleteId = null;
 
@@ -119,6 +124,11 @@ class MutasiIndex extends Component
         } catch (ValidationException $e) {
             $this->setPesan($e->validator->errors()->first(), 'error');
         }
+    }
+
+    private function otorisasiKelola(): void
+    {
+        abort_unless(auth()->user()?->bisaKelolaData(), 403);
     }
 
     private function resetForm(): void
