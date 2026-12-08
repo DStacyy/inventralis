@@ -46,7 +46,7 @@
             <label class="block">
                 <span class="text-sm opacity-70 mb-1.5 block">Email</span>
                 <input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                    class="field" placeholder="nama@lab.test" />
+                    class="field" placeholder="nama@inventralis.test" />
             </label>
 
             <label class="block">
