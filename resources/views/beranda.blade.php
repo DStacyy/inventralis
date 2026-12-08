@@ -32,7 +32,7 @@
 
         <div class="{{ $kartu }}">
             <div class="card-body p-5 gap-1">
-                <p class="text-sm opacity-70">Sisa stok</p>
+                <p class="text-sm opacity-70">Sisa Stok</p>
                 <p class="text-3xl font-semibold tabular-nums text-primary">{{ number_format($total['sisa'], 0, ',', '.') }}</p>
             </div>
         </div>
@@ -96,7 +96,7 @@
                         @foreach ($habis as $h)
                             <li class="py-2 flex items-center justify-between gap-3">
                                 <span>{{ $h['nama'] }}</span>
-                                <span class="text-sm tabular-nums opacity-80">sekitar {{ $h['estimasi_bulan'] }} bulan</span>
+                                <span class="text-sm tabular-nums opacity-80">Sekitar {{ $h['estimasi_bulan'] }} Bulan</span>
                             </li>
                         @endforeach
                     </ul>
@@ -271,7 +271,7 @@
                             $est = $estimasi[$b->kode_barang] ?? null;
                             [$labelEst, $warnaEst] = match ($est['status'] ?? null) {
                                 'cukup' => [
-                                    ($est['estimasi_bulan'] ?? 0) < 1 ? 'Kurang dari 1 bulan' : 'Sekitar ' . $est['estimasi_bulan'] . ' bulan',
+                                    ($est['estimasi_bulan'] ?? 0) < 1 ? 'Kurang dari 1 bulan' : 'Sekitar ' . $est['estimasi_bulan'] . ' Bulan',
                                     '',
                                 ],
                                 'tidak_ada_pemakaian' => ['Tidak dipakai', 'opacity-60'],
