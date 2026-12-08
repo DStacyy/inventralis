@@ -18,14 +18,14 @@
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="{{ $kartu }}">
             <div class="card-body p-5 gap-1">
-                <p class="text-sm opacity-70">Total masuk</p>
+                <p class="text-sm opacity-70">Total Masuk</p>
                 <p class="text-3xl font-semibold tabular-nums">{{ number_format($total['masuk'], 0, ',', '.') }}</p>
             </div>
         </div>
 
         <div class="{{ $kartu }}">
             <div class="card-body p-5 gap-1">
-                <p class="text-sm opacity-70">Total keluar</p>
+                <p class="text-sm opacity-70">Total Keluar</p>
                 <p class="text-3xl font-semibold tabular-nums">{{ number_format($total['keluar'], 0, ',', '.') }}</p>
             </div>
         </div>
@@ -73,7 +73,7 @@
                                 <span>{{ $b->nama_barang }}</span>
                                 <span class="badge badge-sm w-40 justify-center border-0 tabular-nums
                                     {{ $b->sisa_stok <= 0 ? 'badge-error text-error-content' : 'badge-warning text-warning-content' }}">
-                                    sisa {{ $b->sisa_stok }} {{ $b->satuan }}
+                                    Sisa {{ $b->sisa_stok }} {{ $b->satuan }}
                                 </span>
                             </li>
                         @endforeach
