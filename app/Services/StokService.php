@@ -83,6 +83,7 @@ class StokService
                 'tanggal' => $data['tanggal'],
                 'keperluan' => $data['keperluan'] ?? null,
                 'user_id' => $userId,
+                'diubah_oleh' => $userId,
             ]);
         });
     }
@@ -91,9 +92,9 @@ class StokService
      * Mengubah mutasi. Barang tidak boleh diganti, dan user_id tetap
      * milik pencatat awal, supaya jejak tanggung jawab tidak berpindah.
      */
-    public function ubahMutasi(MutasiStok $mutasi, array $data): MutasiStok
+    public function ubahMutasi(MutasiStok $mutasi, array $data, ?int $editorId = null): MutasiStok
     {
-        return DB::transaction(function () use ($mutasi, $data) {
+        return DB::transaction(function () use ($mutasi, $data, $editorId) {
             Barang::whereKey($mutasi->id_barang)->lockForUpdate()->firstOrFail();
 
             $this->pastikanStokCukup($mutasi->id_barang, $mutasi->id, $data['jenis_mutasi'], $data['jumlah']);
@@ -103,6 +104,7 @@ class StokService
                 'jumlah' => $data['jumlah'],
                 'tanggal' => $data['tanggal'],
                 'keperluan' => $data['keperluan'] ?? null,
+                'diubah_oleh' => $editorId ?? auth()->id(),
             ]);
 
             return $mutasi;

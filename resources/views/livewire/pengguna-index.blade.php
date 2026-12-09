@@ -6,6 +6,43 @@
         </div>
     @endif
 
+    @if ($permintaanReset->isNotEmpty())
+        <div class="card bg-base-100 border border-warning/50 shadow-sm">
+            <div class="card-body p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="size-2.5 rounded-full bg-error shrink-0"></span>
+                        <h2 class="text-sm font-semibold">Pengajuan Reset Password ({{ $permintaanReset->count() }})</h2>
+                    </div>
+                    <span class="text-xs opacity-60">Menunggu tindakan Admin</span>
+                </div>
+                <div class="divide-y divide-base-300">
+                    @foreach ($permintaanReset as $req)
+                        <div wire:key="reset-req-{{ $req->id }}" class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium truncate">
+                                    {{ $req->user?->name ?? 'Pengguna' }}
+                                    <span class="font-mono text-xs opacity-70 ml-1">{{ $req->user?->email }}</span>
+                                </p>
+                                <p class="text-xs opacity-60">
+                                    {{ $req->catatan ?: 'Tidak ada catatan' }} · {{ $req->updated_at?->diffForHumans() }}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                @if ($req->user)
+                                    <button type="button" wire:click="bukaResetPassword({{ $req->user->id }})"
+                                        class="btn btn-primary btn-xs">Proses Reset</button>
+                                @endif
+                                <button type="button" wire:click="abaikanReset({{ $req->id }})"
+                                    class="btn btn-ghost btn-xs opacity-70">Tandai Selesai</button>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama atau email pengguna..."
             class="field md:w-80" />
@@ -53,6 +90,7 @@
                             <td class="text-right whitespace-nowrap">
                                 <button wire:click="bukaUbah({{ $u->id }})" class="btn btn-ghost btn-xs">Ubah</button>
                                 @if ($u->id !== auth()->id())
+                                    <button wire:click="bukaResetPassword({{ $u->id }})" class="btn btn-ghost btn-xs">Reset</button>
                                     <button wire:click="konfirmasiHapus({{ $u->id }})"
                                         class="btn btn-ghost btn-xs text-error">Hapus</button>
                                 @endif
@@ -159,6 +197,61 @@
                         <button type="submit" class="btn btn-primary">Simpan</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    @endif
+
+    {{-- Modal Reset Password + Salin Pesan WA --}}
+    @if ($resetUserId)
+        <div class="modal modal-open modal-atas" role="dialog" aria-modal="true">
+            <div class="modal-box modal-kartu max-w-md bg-base-100 border border-base-300 shadow-2xl p-6">
+                <div class="h-1 rounded-full mb-5 bg-primary"></div>
+
+                <h3 class="text-lg font-semibold tracking-tight mb-1">Reset Kata Sandi</h3>
+                <p class="text-sm opacity-70 mb-4">{{ $resetNama }} (<span class="font-mono">{{ $resetEmail }}</span>)</p>
+
+                @if ($pesanWa === '')
+                    <form wire:submit="simpanResetPassword" class="space-y-4">
+                        <label class="block">
+                            <span class="text-sm opacity-70 mb-1.5 block">Password sementara</span>
+                            <div class="flex gap-2">
+                                <input type="text" wire:model="resetPasswordBaru" class="field font-mono flex-1"
+                                    placeholder="Minimal 8 karakter" />
+                                <button type="button" wire:click="buatSandiAcak" class="btn btn-ghost btn-sm shrink-0">
+                                    Buat Acak
+                                </button>
+                            </div>
+                            @error('resetPasswordBaru') <span class="text-error text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </label>
+
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" wire:model="resetWajibGanti" class="checkbox checkbox-sm checkbox-primary" />
+                            <span class="text-sm opacity-80">Wajibkan ganti password saat login berikutnya</span>
+                        </label>
+
+                        <div class="modal-action mt-6">
+                            <button type="button" wire:click="tutupReset" class="btn btn-ghost">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan &amp; Reset</button>
+                        </div>
+                    </form>
+                @else
+                    <div class="space-y-4" x-data="{ disalin: false }">
+                        <div class="rounded-lg border border-success/40 bg-success/10 p-3 text-sm text-success">
+                            Password sementara aktif! Salin pesan di bawah lalu kirimkan ke pengguna (misalnya lewat WhatsApp).
+                        </div>
+
+                        <textarea readonly rows="4" class="field font-mono text-xs w-full">{{ $pesanWa }}</textarea>
+
+                        <div class="modal-action mt-4">
+                            <button type="button"
+                                @click="navigator.clipboard.writeText(@js($pesanWa)); disalin = true; setTimeout(() => disalin = false, 2000)"
+                                class="btn btn-primary btn-sm">
+                                <span x-text="disalin ? 'Tersalin!' : 'Salin Pesan WA'"></span>
+                            </button>
+                            <button type="button" wire:click="tutupReset" class="btn btn-ghost btn-sm">Tutup</button>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
     @endif

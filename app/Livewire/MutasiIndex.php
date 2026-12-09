@@ -35,6 +35,15 @@ class MutasiIndex extends Component
     public string $pesan = '';
     public string $pesanTipe = 'sukses';
 
+    public function mount(): void
+    {
+        $user = auth()->user();
+        if ($user?->bisaKelolaData()) {
+            $user->forceFill(['terakhir_lihat_mutasi_at' => now()])->saveQuietly();
+            $this->dispatch('notifikasi-dibaca');
+        }
+    }
+
     public function updated($property): void
     {
         if ($property === 'search' || str_starts_with($property, 'filter')) {

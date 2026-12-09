@@ -31,6 +31,15 @@ class BarangIndex extends Component
     public string $pesan = '';
     public string $pesanTipe = 'sukses';
 
+    public function mount(): void
+    {
+        $user = auth()->user();
+        if ($user?->bisaKelolaData()) {
+            $user->forceFill(['terakhir_lihat_barang_at' => now()])->saveQuietly();
+            $this->dispatch('notifikasi-dibaca');
+        }
+    }
+
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -81,6 +90,7 @@ class BarangIndex extends Component
             'kode_barang' => $this->kode_barang,
             'nama_barang' => $this->nama_barang,
             'satuan' => $this->satuan,
+            'diubah_oleh' => auth()->id(),
         ];
 
         if (!$isBaru) {

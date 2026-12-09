@@ -72,10 +72,15 @@
                 </div>
             </label>
 
-            <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" name="remember" class="checkbox checkbox-sm checkbox-primary" />
-                <span class="text-sm opacity-80">Ingat saya</span>
-            </label>
+            <div class="flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="remember" class="checkbox checkbox-sm checkbox-primary" />
+                    <span class="text-sm opacity-80">Ingat saya</span>
+                </label>
+                <a href="{{ route('lupa-password') }}" class="text-sm text-primary hover:underline">
+                    Lupa password?
+                </a>
+            </div>
 
             <button type="submit" class="btn btn-primary w-full">Masuk</button>
 

@@ -8,9 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Barang extends Model
 {
     protected $table = 'barang';
-    public $timestamps = false;
 
-    protected $fillable = ['kode_barang', 'nama_barang', 'satuan'];
+    protected $fillable = ['kode_barang', 'nama_barang', 'satuan', 'diubah_oleh'];
 
     public function mutasi(): HasMany
     {

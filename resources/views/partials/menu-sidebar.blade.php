@@ -33,51 +33,7 @@
     </div>
 </div>
 
-<nav class="flex flex-col gap-1">
-    <a data-nav href="{{ route('beranda') }}" title="Beranda" class="sb-item {{ $aktif('beranda') }}">
-        <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['beranda'] !!}</svg>
-        <span class="sb-wrap"><span>Beranda</span></span>
-    </a>
-
-    <p class="sb-judul"><span>Data</span></p>
-
-    <a data-nav href="{{ route('barang.index') }}" title="Master Barang" class="sb-item {{ $aktif('barang.*') }}">
-        <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['barang'] !!}</svg>
-        <span class="sb-wrap"><span>Master Barang</span></span>
-    </a>
-
-    <a data-nav href="{{ route('mutasi.index') }}" title="Mutasi Stok" class="sb-item {{ $aktif('mutasi.*') }}">
-        <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['mutasi'] !!}</svg>
-        <span class="sb-wrap"><span>Mutasi Stok</span></span>
-    </a>
-
-    <a data-nav href="{{ route('log.index') }}" title="Log penghapusan" class="sb-item {{ $aktif('log.*') }}">
-        <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['sampah'] !!}</svg>
-        <span class="sb-wrap"><span>Log Penghapusan</span></span>
-    </a>
-
-    <p class="sb-judul"><span>Laporan</span></p>
-
-
-    <a data-nav href="{{ route('beranda') }}#grafik" title="Grafik" class="sb-item">
-        <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['grafik'] !!}</svg>
-        <span class="sb-wrap"><span>Grafik</span></span>
-    </a>
-
-    <a data-nav href="{{ route('beranda') }}#rekap" title="Rekapitulasi" class="sb-item">
-        <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['rekap'] !!}</svg>
-        <span class="sb-wrap"><span>Rekapitulasi</span></span>
-    </a>
-
-    @if (auth()->user()?->bisaKelolaUser())
-        <p class="sb-judul"><span>Administrasi</span></p>
-
-        <a data-nav href="{{ route('pengguna.index') }}" title="Kelola Pengguna" class="sb-item {{ $aktif('pengguna.*') }}">
-            <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['pengguna'] !!}</svg>
-            <span class="sb-wrap"><span>Kelola Pengguna</span></span>
-        </a>
-    @endif
-</nav>
+<livewire:notifikasi-sidebar />
 
 <div class="mt-auto shrink-0 flex flex-col gap-1 border-t border-base-300 pt-3">
     <button type="button" data-pwa-install class="sb-item hidden" title="Pasang Aplikasi">
@@ -93,10 +49,12 @@
     @endif
 
     @php $peranSidebar = auth()->user()->role; @endphp
-    <div class="sb-item cursor-default" title="{{ auth()->user()->name }}{{ $peranSidebar ? ' (' . $peranSidebar->label() . ')' : '' }}">
+    <a data-nav href="{{ route('profil.index') }}"
+        class="sb-item {{ $aktif('profil.*') }}"
+        title="Profil Saya — {{ auth()->user()->name }}{{ $peranSidebar ? ' (' . $peranSidebar->label() . ')' : '' }}">
         <svg class="sb-ikon" {!! $svgAttr !!}>{!! $ikon['teknisi'] !!}</svg>
         <span class="sb-wrap"><span class="truncate">{{ auth()->user()->name }}</span></span>
-    </div>
+    </a>
 
     <form method="POST" action="{{ route('logout') }}">
         @csrf

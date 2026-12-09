@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Enums\PeranUser;
+use App\Models\PermintaanResetPassword;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -22,6 +24,14 @@ class PenggunaIndex extends Component
     public string $password = '';
 
     public ?int $confirmDeleteId = null;
+
+    // Reset password modal & salin pesan WA
+    public ?int $resetUserId = null;
+    public string $resetNama = '';
+    public string $resetEmail = '';
+    public string $resetPasswordBaru = '';
+    public bool $resetWajibGanti = true;
+    public string $pesanWa = '';
 
     public string $pesan = '';
     public string $pesanTipe = 'sukses';
@@ -171,6 +181,84 @@ class PenggunaIndex extends Component
         $this->setPesan("Pengguna \"{$nama}\" berhasil dihapus.");
     }
 
+    public function bukaResetPassword(int $id): void
+    {
+        $this->otorisasiAdmin();
+        $user = User::findOrFail($id);
+
+        $this->resetValidation();
+        $this->resetUserId = $user->id;
+        $this->resetNama = $user->name;
+        $this->resetEmail = $user->email;
+        $this->resetWajibGanti = true;
+        $this->pesanWa = '';
+        $this->buatSandiAcak();
+    }
+
+    public function buatSandiAcak(): void
+    {
+        $this->otorisasiAdmin();
+        $this->resetPasswordBaru = 'Lab#' . random_int(1000, 9999) . Str::upper(Str::random(2));
+    }
+
+    public function simpanResetPassword(): void
+    {
+        $this->otorisasiAdmin();
+
+        $this->validate([
+            'resetPasswordBaru' => ['required', 'string', 'min:8'],
+        ], [
+            'resetPasswordBaru.required' => 'Password sementara wajib diisi.',
+            'resetPasswordBaru.min' => 'Password sementara minimal 8 karakter.',
+        ]);
+
+        $user = User::findOrFail($this->resetUserId);
+
+        $user->forceFill([
+            'password' => $this->resetPasswordBaru,
+            'wajib_ganti_password' => $this->resetWajibGanti,
+        ])->save();
+
+        PermintaanResetPassword::where('user_id', $user->id)
+            ->where('status', 'menunggu')
+            ->update([
+                'status' => 'selesai',
+                'diproses_oleh' => auth()->id(),
+                'diproses_pada' => now(),
+            ]);
+
+        $catatanGanti = $this->resetWajibGanti
+            ? 'Setelah login, Anda akan langsung diminta mengganti password baru.'
+            : 'Silakan segera ganti password di menu Profil setelah login.';
+
+        $this->pesanWa = "Halo {$user->name}, password sementara akun Inventralis Anda ({$user->email}): {$this->resetPasswordBaru}. {$catatanGanti}";
+        $this->setPesan("Kata sandi \"{$user->name}\" berhasil direset.");
+        $this->dispatch('notifikasi-dibaca');
+    }
+
+    public function abaikanReset(int $permintaanId): void
+    {
+        $this->otorisasiAdmin();
+
+        PermintaanResetPassword::whereKey($permintaanId)
+            ->where('status', 'menunggu')
+            ->update([
+                'status' => 'selesai',
+                'diproses_oleh' => auth()->id(),
+                'diproses_pada' => now(),
+            ]);
+
+        $this->setPesan('Pengajuan reset password ditandai selesai.');
+        $this->dispatch('notifikasi-dibaca');
+    }
+
+    public function tutupReset(): void
+    {
+        $this->reset(['resetUserId', 'resetNama', 'resetEmail', 'resetPasswordBaru', 'pesanWa']);
+        $this->resetWajibGanti = true;
+        $this->resetValidation();
+    }
+
     private function otorisasiAdmin(): void
     {
         abort_unless(auth()->user()?->bisaKelolaUser(), 403);
@@ -203,9 +291,15 @@ class PenggunaIndex extends Component
             ->orderBy('name')
             ->paginate(10);
 
+        $permintaanReset = PermintaanResetPassword::with('user')
+            ->where('status', 'menunggu')
+            ->orderByDesc('updated_at')
+            ->get();
+
         return view('livewire.pengguna-index', [
             'pengguna' => $pengguna,
             'daftarPeran' => PeranUser::cases(),
+            'permintaanReset' => $permintaanReset,
         ])->layout('components.layouts.app', ['title' => 'Kelola Pengguna']);
     }
 }
